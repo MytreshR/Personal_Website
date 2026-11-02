@@ -1100,6 +1100,128 @@ html.no-fx .arch-edge{animation:none;}
 .st-log .lg .warn{color:#e0a85f;}
 #st-spark{width:100%;height:46px;display:block;}
 
+/* ═══ FX LAYER — aurora, cursor light, live window borders, shimmer ═══ */
+@property --fx-ang{syntax:'<angle>';initial-value:0deg;inherits:false;}
+@keyframes fxSpin{to{--fx-ang:360deg;}}
+@keyframes fxShimmer{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
+@keyframes fxDrift1{0%{transform:translate(0,0) scale(1);}50%{transform:translate(18vw,10vh) scale(1.25);}100%{transform:translate(4vw,24vh) scale(0.9);}}
+@keyframes fxDrift2{0%{transform:translate(0,0) scale(1.1);}50%{transform:translate(-22vw,-8vh) scale(0.85);}100%{transform:translate(-6vw,-26vh) scale(1.2);}}
+@keyframes fxDrift3{0%{transform:translate(0,0) scale(0.9);}50%{transform:translate(-12vw,16vh) scale(1.2);}100%{transform:translate(14vw,-6vh) scale(1);}}
+@keyframes winIn{
+  from{opacity:0;transform:translateY(14px) scale(0.955);filter:blur(6px);}
+  to{opacity:1;transform:none;filter:none;}
+}
+
+/* Drifting aurora behind the grid */
+.fx-aurora{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;mix-blend-mode:screen;}
+.fx-aurora span{
+  position:absolute;border-radius:50%;filter:blur(80px);opacity:0.30;will-change:transform;
+}
+.fx-aurora span:nth-child(1){width:46vw;height:46vw;left:-8vw;top:-12vw;background:radial-gradient(circle,rgba(var(--accent-rgb),0.9),transparent 65%);animation:fxDrift1 38s ease-in-out infinite alternate;}
+.fx-aurora span:nth-child(2){width:40vw;height:40vw;right:-10vw;bottom:-14vw;background:radial-gradient(circle,rgba(var(--warm-rgb),0.75),transparent 65%);animation:fxDrift2 44s ease-in-out infinite alternate;}
+.fx-aurora span:nth-child(3){width:30vw;height:30vw;left:38vw;top:22vh;background:radial-gradient(circle,rgba(124,92,255,0.6),transparent 65%);opacity:0.18;animation:fxDrift3 52s ease-in-out infinite alternate;}
+
+/* Spotlight that follows the cursor and lights up the grid */
+.fx-cursor{
+  position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 0.6s ease;
+  background:radial-gradient(520px circle at var(--mx,50%) var(--my,50%),rgba(var(--accent-rgb),0.11),transparent 45%);
+}
+.fx-cursor::after{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(var(--accent-rgb),0.22) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(var(--accent-rgb),0.22) 1px,transparent 1px);
+  background-size:60px 60px;
+  -webkit-mask:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),#000,transparent 70%);
+          mask:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),#000,transparent 70%);
+}
+#desktop.fx-live .fx-cursor{opacity:1;}
+html.no-fx .fx-cursor,html.no-fx .fx-aurora{display:none;}
+@media (hover:none){.fx-cursor{display:none;}}
+
+/* Windows: springy open + a rotating light border on the focused one */
+.win.visible{animation:winIn 0.42s cubic-bezier(.2,.9,.25,1.12);}
+.win::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;z-index:40;
+  background:conic-gradient(from var(--fx-ang),
+    transparent 0deg,rgba(var(--accent-rgb),0.95) 70deg,rgba(var(--warm-rgb),0.85) 130deg,
+    transparent 190deg,transparent 250deg,rgba(var(--accent-rgb),0.55) 320deg,transparent 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+          mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  opacity:0;transition:opacity 0.35s ease;
+}
+.win.focused::after{opacity:1;animation:fxSpin 7s linear infinite;}
+.win.focused{
+  box-shadow:0 40px 110px rgba(0,0,0,0.85),0 0 60px rgba(var(--accent-rgb),0.16),0 0 140px rgba(var(--warm-rgb),0.06);
+}
+.win.focused .win-tbar{
+  background:linear-gradient(90deg,rgba(var(--accent-rgb),0.12),rgba(255,255,255,0.03) 45%,rgba(var(--warm-rgb),0.08));
+}
+.win.focused .win-ttl{color:var(--text2);}
+
+/* Gradient shimmer on headline numbers and the name */
+.sc-num,.about-name-block .name span,.splash-question em{
+  background:linear-gradient(100deg,var(--accent2) 0%,#ffffff 30%,var(--accent) 55%,rgb(var(--warm-rgb)) 85%,var(--accent2) 100%);
+  background-size:260% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+  animation:fxShimmer 8s ease-in-out infinite;
+}
+.splash-question em{font-style:italic;padding-right:4px;}
+
+/* Stat + experience cards lift and glow on hover */
+.sc,.exp-card-os{transition:transform 0.25s cubic-bezier(.2,.9,.25,1.1),border-color 0.25s,box-shadow 0.25s,background 0.25s;}
+.sc:hover{
+  transform:translateY(-3px);
+  border-color:rgba(var(--accent-rgb),0.45);
+  background:linear-gradient(160deg,rgba(var(--accent-rgb),0.09),rgba(255,255,255,0.02));
+  box-shadow:0 12px 30px rgba(0,0,0,0.35),0 0 24px rgba(var(--accent-rgb),0.12);
+}
+.exp-card-os{position:relative;}
+.exp-card-os::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:linear-gradient(180deg,var(--accent),rgb(var(--warm-rgb)));
+  opacity:0.35;transition:opacity 0.25s,width 0.25s;
+}
+.exp-card-os:hover{border-color:rgba(var(--accent-rgb),0.35);box-shadow:0 14px 34px rgba(0,0,0,0.3);}
+.exp-card-os:hover::before{opacity:1;width:3px;}
+.etag{transition:color 0.2s,border-color 0.2s,background 0.2s;}
+.exp-card-os:hover .etag{color:var(--text2);border-color:rgba(var(--accent-rgb),0.28);}
+.etag:hover{color:var(--accent2)!important;background:rgba(var(--accent-rgb),0.1);}
+
+/* Desktop icons glow on hover (transform is owned by the magnify script) */
+.dicon-img{transition:box-shadow 0.25s ease,border-color 0.25s ease;}
+.dicon:hover .dicon-img{
+  border-color:rgba(var(--accent-rgb),0.55);
+  box-shadow:0 0 0 1px rgba(var(--accent-rgb),0.25),0 10px 28px rgba(var(--accent-rgb),0.35);
+}
+
+/* Dock: gradient hairline + glowing dot under open apps */
+#taskbar::before{
+  content:'';position:absolute;left:0;right:0;top:-1px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(var(--accent-rgb),0.7) 30%,rgba(var(--warm-rgb),0.6) 70%,transparent);
+  opacity:0.7;
+}
+.tb-btn{position:relative;}
+.tb-btn.open::after{
+  content:'';position:absolute;left:50%;bottom:-6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;
+  background:var(--accent2);box-shadow:0 0 8px var(--accent),0 0 2px var(--accent2);
+}
+.tb-logo{text-shadow:0 0 18px rgba(var(--accent-rgb),0.55);}
+
+/* Splash: rotating light ring around the photo */
+.splash-ring{
+  position:absolute;top:-10px;left:50%;width:168px;height:168px;margin-left:-84px;border-radius:50%;
+  pointer-events:none;
+  background:conic-gradient(from var(--fx-ang),transparent 0deg,rgba(var(--accent-rgb),1) 90deg,rgba(var(--warm-rgb),0.9) 160deg,transparent 220deg,transparent 360deg);
+  -webkit-mask:radial-gradient(circle,transparent 81px,#000 82px,#000 84px,transparent 85px);
+          mask:radial-gradient(circle,transparent 81px,#000 82px,#000 84px,transparent 85px);
+  filter:drop-shadow(0 0 8px rgba(var(--accent-rgb),0.8));
+  animation:fxSpin 4s linear infinite;
+  transition:transform 0.4s cubic-bezier(.22,.68,0,1.2);
+}
+.splash-card:hover .splash-ring{transform:translateY(-7px) scale(1.04);animation-duration:1.6s;}
+
 /* ═══ SMALL SCREENS — must stay last to win over the base rules above ═══ */
 @media (max-width:900px){
   .float-badges-wrap{display:none;}
@@ -1117,8 +1239,9 @@ html.no-fx .arch-edge{animation:none;}
     <div class="splash-blob"></div>
   </div>
   <div class="splash-stars"></div>
-  <div class="splash-question">Do you want to see my portfolio?</div>
+  <div class="splash-question">Do you want to see my <em>portfolio?</em></div>
   <div class="splash-card" onclick="enterPortfolio()">
+    <div class="splash-ring" aria-hidden="true"></div>
     <div class="splash-photo-wrap">
       <img src="mytresh.jpg" alt="Mytresh Ravi"/>
     </div>
@@ -1140,7 +1263,9 @@ html.no-fx .arch-edge{animation:none;}
     <div class="wp-layer"></div>
     <div class="wp-layer"></div>
   </div>
+  <div class="fx-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="grid-overlay"></div>
+  <div class="fx-cursor" aria-hidden="true"></div>
   <div class="scanlines"></div>
 
   <!-- LEFT ICONS -->
@@ -1438,6 +1563,32 @@ html.no-fx .arch-edge{animation:none;}
     </div>
     <div class="win-body">
       <div class="exp-body">
+        <!-- Marketeq Digital -->
+        <div class="exp-card-os">
+          <div class="exp-header-os">
+            <div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="exp-co">Marketeq Digital</div>
+              </div>
+            </div>
+            <span class="exp-period">Jun 2026 – Nov 2026</span>
+          </div>
+          <div class="exp-role-os">DevOps Engineer · Part-time</div>
+          <ul class="exp-bullets-os">
+            <li>Built and maintained <strong style="color:var(--accent2);">Jenkins CI/CD</strong> for a monorepo of <strong style="color:var(--accent2);">30+ NestJS microservices</strong> and a Next.js frontend: GitHub webhook pipelines, automated PR gates (SOP checks, gitleaks secret scanning, branch-freshness and login-protection checks), and post-merge audits.</li>
+            <li>Containerized the backend with <strong style="color:var(--accent2);">multi-stage Docker</strong> builds to cut image size and build time, deploying to Render (backend) and Vercel (frontend).</li>
+            <li>Automated the <strong style="color:var(--accent2);">dev → staging → production</strong> promotion flow with Jenkins jobs, including post-deploy health checks across all services, smoke tests, and database migration verification.</li>
+            <li>Reviewed developer pull requests against the team's code review and DevOps SOPs, checking for regressions, breaking API or database changes and security gaps, and wrote detailed blocker reports with the fixes needed before merging.</li>
+            <li>Monitored staging and production deployments, logs and service health daily, and traced and fixed issues such as failed migrations and boot failures before they reached users.</li>
+            <li>Integrated <strong style="color:var(--accent2);">Claude (Anthropic)</strong> into Jenkins and the developer workflow for AI-assisted code review and regression checks, and set up the Claude Code CLI with shared team configuration and review SOPs.</li>
+          </ul>
+          <div class="exp-tags-os">
+            <span class="etag">Jenkins</span><span class="etag">NestJS</span><span class="etag">Next.js</span>
+            <span class="etag">Docker</span><span class="etag">Render</span><span class="etag">Vercel</span>
+            <span class="etag">gitleaks</span><span class="etag">GitHub Webhooks</span><span class="etag">Claude Code</span>
+          </div>
+        </div>
+
         <!-- Xoriant Solutions -->
         <div class="exp-card-os">
           <div class="exp-header-os">
@@ -1792,7 +1943,7 @@ html.no-fx .arch-edge{animation:none;}
         <div class="t-line">&nbsp;</div>
         <div class="t-line"><span class="t-prompt">mytresh@portfolio:~$</span> <span class="t-cmd">cat summary.txt</span></div>
         <div class="t-line t-out">Software &amp; DevOps engineer · 5 years · Cloud systems</div>
-        <div class="t-line t-out">Xoriant Solutions · Synectiks · Azure / AWS / Kubernetes</div>
+        <div class="t-line t-out">Marketeq Digital · Xoriant Solutions · Synectiks · Azure / AWS / Kubernetes</div>
         <div class="t-line t-out">M.S. Computer Science @ Rowan University (GPA: 3.87)</div>
         <div class="t-line">&nbsp;</div>
         <div class="t-line"><span class="t-prompt">mytresh@portfolio:~$</span> <span class="t-cmd">ls skills/</span></div>
@@ -1823,7 +1974,7 @@ html.no-fx .arch-edge{animation:none;}
   <div class="win" id="win-resume" style="left:260px;top:90px;width:400px;">
     <div class="win-tbar" id="tb-resume">
       <div class="win-dots"><div class="wd cl" onclick="closeWin('resume')"></div><div class="wd mn"></div><div class="wd mx"></div></div>
-      <div class="win-ttl">MytreshRavi-Resume.pdf</div>
+      <div class="win-ttl">MYTRESHRAVI!-RESUME.pdf</div>
       <div style="width:46px;"></div>
     </div>
     <div class="win-body">
@@ -1834,14 +1985,14 @@ html.no-fx .arch-edge{animation:none;}
           <div style="font-size:10px;color:var(--text3);font-family:var(--mono);letter-spacing:1.5px;margin-bottom:14px;">SOFTWARE · DEVOPS · CLOUD ENGINEER</div>
           <div style="display:flex;flex-direction:column;gap:6px;text-align:left;font-size:11.5px;color:var(--text2);line-height:1.6;padding:12px;background:rgba(0,0,0,0.2);border-radius:8px;margin-bottom:16px;">
             <div>✓ 5 years Software, DevOps &amp; Cloud engineering</div>
-            <div>✓ Xoriant Solutions · Synectiks</div>
+            <div>✓ Marketeq Digital · Xoriant Solutions · Synectiks</div>
             <div>✓ CI/CD · Kubernetes (AKS/EKS) · Docker · Terraform</div>
             <div>✓ Azure · AWS · Observability · DevSecOps</div>
             <div>✓ Agentic tooling — LangChain · LangGraph · MCP</div>
             <div>✓ IEEE Published Researcher</div>
             <div>✓ Rowan University M.S. CS (GPA 3.87)</div>
           </div>
-          <a href="MytreshRavi-Resume.pdf" download class="btn-os btn-red" style="display:inline-block;width:100%;text-align:center;text-decoration:none;padding:10px;">⬇ Download Resume (PDF)</a>
+          <a href="MYTRESHRAVI!-RESUME.pdf" download class="btn-os btn-red" style="display:inline-block;width:100%;text-align:center;text-decoration:none;padding:10px;">⬇ Download Resume (PDF)</a>
         </div>
         <div style="font-size:10px;color:var(--text3);font-family:var(--mono);text-align:center;">
           Also available at: mytresh1984@outlook.com
@@ -2944,8 +3095,8 @@ document.addEventListener('keydown', function(e){
      a:'On the AI/ML side: a <b>FastAPI recommendation service</b> using sentence-transformer embeddings (Blinkit), an <b>IEEE-published</b> driver-drowsiness detector (OpenCV/Dlib/CNN, 95%+), a COVID-19 chest-X-ray classifier (VGG16, 95.5%), and MediaPipe gesture control (97.8%). He also works with RAG &amp; LLM workflows.'+lnk('projects','See Projects →')},
     {k:['devops','sre','kubernetes','k8s','docker','container','terraform','bicep','ansible','ci/cd','cicd','pipeline','jenkins','github actions','gitlab','helm','aks','eks','azure','aws','gcp','observability','prometheus','grafana','infrastructure','deploy','cloud'],
      a:'On the platform side he\'s hands-on with <b>Kubernetes</b> (AKS &amp; EKS — deployments, ingress, HPA), <b>Docker</b> (multi-stage, −45% image size), <b>Terraform &amp; Bicep</b> IaC with remote state, and full <b>CI/CD</b> (Azure DevOps, GitHub Actions, Jenkins, GitLab). Observability via Prometheus/Grafana/Azure Monitor; DevSecOps with SonarQube, OWASP &amp; Key Vault.'+lnk('skills','Open Skills →')},
-    {k:['experience','work','worked','company','companies','job','career','role','xoriant','synectiks','professional','employ'],
-     a:'Two roles so far:<br>• <b>Xoriant Solutions</b> — Senior Software Engineer, Cloud &amp; DevOps (Jun 2024 – Feb 2026)<br>• <b>Synectiks</b> — Site Reliability Engineer / SRE (Jan 2021 – Nov 2023)<br>Wins: 99.9% availability on 15+ microservices, 60% faster CI/CD onboarding, 45% faster incident response, 40% less manual production work.'+lnk('exp','Open Experience →')},
+    {k:['experience','work','worked','company','companies','job','career','role','xoriant','synectiks','marketeq','part-time','professional','employ'],
+     a:'Three roles so far:<br>• <b>Marketeq Digital</b> — DevOps Engineer, Part-time (Jun 2026 – Nov 2026): Jenkins CI/CD for 30+ NestJS microservices, PR gates, Claude-assisted code review<br>• <b>Xoriant Solutions</b> — Senior Software Engineer, Cloud &amp; DevOps (Jun 2024 – Feb 2026)<br>• <b>Synectiks</b> — Site Reliability Engineer / SRE (Jan 2021 – Nov 2023)<br>Wins: 99.9% availability on 15+ microservices, 60% faster CI/CD onboarding, 45% faster incident response, 40% less manual production work.'+lnk('exp','Open Experience →')},
     {k:['skill','tech','stack','technolog','languages','tools','know','proficient','expert','good at','capabilit'],
      a:'Core stack:<br>• <b>Cloud:</b> Azure, AWS<br>• <b>Containers:</b> Docker, Kubernetes (AKS/EKS), Helm<br>• <b>IaC:</b> Terraform, Bicep, Ansible, CloudFormation<br>• <b>CI/CD:</b> Azure DevOps, GitHub Actions, Jenkins, GitLab<br>• <b>Observability:</b> Prometheus, Grafana, Datadog, ELK, OpenTelemetry<br>• <b>AI:</b> LangChain, LangGraph, MCP, ChromaDB<br>• <b>Languages:</b> Python, Java, Bash, SQL'+lnk('skills','Open Skills →')},
     {k:['project','built','build','portfolio','made','created','application','apps'],
@@ -3313,6 +3464,25 @@ initStartMenu();
 initPaletteKeys();
 initCtxMenu();
 initGlobalKeys();
+initCursorLight();
+
+/* Cursor spotlight: feeds --mx/--my to .fx-cursor, throttled to one write per frame */
+function initCursorLight(){
+  const desk=document.getElementById('desktop');
+  const light=desk&&desk.querySelector('.fx-cursor');
+  if(!light||matchMedia('(hover:none)').matches)return;
+  let x=0,y=0,queued=false;
+  document.addEventListener('mousemove',e=>{
+    x=e.clientX;y=e.clientY;
+    if(queued)return;queued=true;
+    requestAnimationFrame(()=>{
+      queued=false;
+      light.style.setProperty('--mx',x+'px');light.style.setProperty('--my',y+'px');
+      desk.classList.add('fx-live');
+    });
+  },{passive:true});
+  document.addEventListener('mouseleave',()=>desk.classList.remove('fx-live'));
+}
 
 </script>
 </body>
